@@ -111,6 +111,29 @@ high-resolution export, and triggers a PNG download via a generated
 
 ## 6. Deploy
 
-Works out of the box on Vercel (or any Next.js host that forwards
-`x-forwarded-for`). Set the two environment variables from `.env.example` in
-your hosting provider's dashboard before deploying.
+### Vercel
+
+Works out of the box. Set the two environment variables from `.env.example`
+in the project's dashboard before deploying.
+
+### Netlify
+
+Also works out of the box — Netlify auto-detects Next.js and builds it with
+`@netlify/plugin-nextjs` (declared in `netlify.toml`), which runs Route
+Handlers like `app/api/certificate/route.ts` as serverless functions.
+
+1. [app.netlify.com](https://app.netlify.com) → **Add new site** → **Import
+   an existing project** → connect GitHub → pick the repo and the
+   `claude/certificate-generator-app-xe1f97` branch.
+2. Build command `npm run build` and the publish directory are picked up
+   automatically from `netlify.toml` — no changes needed.
+3. **Site configuration → Environment variables** → add
+   `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` from
+   `.env.example`.
+4. **Deploy site**. Netlify gives you a `https://<site-name>.netlify.app` URL
+   (customizable in site settings) once the build finishes.
+
+`getClientIp()` (`src/lib/get-client-ip.ts`) checks Netlify's
+`x-nf-client-connection-ip` header first, then falls back to
+`x-forwarded-for` / `x-real-ip`, so IP-based uniqueness works correctly on
+either platform.
